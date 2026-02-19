@@ -1,8 +1,9 @@
 import { StateGraph, END, Annotation, START } from "@langchain/langgraph";
 import { RunnableLambda } from "@langchain/core/runnables";
-import { generateComprehensiveAnalysis } from ".";
+
 import type { AnalysisState } from "./lib/types";
 import { fetchFinancialData, fetchNewsData } from "./lib/utils";
+import { generateComprehensiveAnalysis } from "./lib/llm";
 
 const AnalysisStateAnnotation = Annotation.Root({
   company_configs: Annotation<AnalysisState["company_configs"]>(),

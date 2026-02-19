@@ -1,43 +1,35 @@
-
-import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
+import express from "express";
 import { financialAnalyst } from "./workflow";
 
-export const gemini = new ChatGoogleGenerativeAI({
-    model: "gemini-2.5-flash-lite",
-    temperature: 0,
-});
+const app = express();
+app.use(express.json());
 
-export async function generateComprehensiveAnalysis(
-    companyName: string,
-    content: string
-) {
-    const response = await gemini.invoke([
-      {
-            role: "system",
-            content: `You are a senior equity research analyst covering ${companyName}. Provide detailed investment analysis.`,
-        },
-        {
-            role: "user",
-            content: content,
-        },
-        ]);
-    return response.content
-    
-}
+app.post("/analyze", async (req, res) => {
+    try {
+        const { company_name } = req.body;
 
-async function main() {
-    console.log("hello")
+        if (!company_name) {
+        return res.status(400).json({ error: "company_name is required" });
+        }
+
     const result = await financialAnalyst.invoke({
-        company_configs: [
-            {
-                name: "Reliance Industries Limited"
-            }
-        ],
+        company_configs: [{ name: company_name }],
         financial_data: {},
         news_data: {},
         final_output: null,
     });
-    
-    console.log("Final Output:", result.final_output);
-}
-main()
+
+    return res.status(200).json({
+        company: company_name,
+        analysis: result.final_output,
+    });
+    } catch (error: any) {
+        console.error("Analysis error:", error);
+        return res.status(500).json({ error: error.message || "Internal server error" });
+    }
+});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+});

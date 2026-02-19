@@ -44,7 +44,7 @@ export async function fetchNewsData(state: AnalysisState) {
         )
     )
     return {};
-    console.log("Reach here")
+    
     const results: Record<string, any> = {};
         for (const config of state.company_configs!) {
         const data = await tavilySearch(
@@ -59,7 +59,7 @@ export async function fetchNewsData(state: AnalysisState) {
 }
 
 export async function fetchFinancialData(state: AnalysisState) {
-    console.log("Reacher")
+    
     if (![AnalysisType.FINANCIAL, AnalysisType.FULL, AnalysisType.COMPARATIVE].includes( state.analysis_type!)){
             return {};
     }
@@ -69,7 +69,7 @@ export async function fetchFinancialData(state: AnalysisState) {
         const data = await tavilyExtract(config.screener_url);
         results[config.name] = data;
     }
-    console.log("ran")
+
     return { 
         financial_data: results 
     };
