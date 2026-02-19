@@ -1,25 +1,43 @@
-import { tavily, type TavilyExtractResponse, type TavilySearchResponse } from "@tavily/core";
 
-const TAVILVY_API_KEY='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'
+import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
+import { financialAnalyst } from "./workflow";
 
-const client = tavily({ apiKey: TAVILVY_API_KEY });
+export const gemini = new ChatGoogleGenerativeAI({
+    model: "gemini-2.5-flash-lite",
+    temperature: 0,
+});
 
-
-async function tavilyExtract(url: string): Promise<TavilyExtractResponse> {
-    const res = await client.extract([url] , {
-        extract_depth: "advanced",
-        format: "markdown"
-    })
-    console.log(res);
-    return res
+export async function generateComprehensiveAnalysis(
+    companyName: string,
+    content: string
+) {
+    const response = await gemini.invoke([
+      {
+            role: "system",
+            content: `You are a senior equity research analyst covering ${companyName}. Provide detailed investment analysis.`,
+        },
+        {
+            role: "user",
+            content: content,
+        },
+        ]);
+    return response.content
+    
 }
 
-async function tavilySearch(query: string): Promise<TavilySearchResponse>{
-    const res = await client.search(query, {
-        searchDepth: "advanced",
-        topic: "news",
-        max_results: 5,
-    })
-    console.log(res)
-    return res;
+async function main() {
+    console.log("hello")
+    const result = await financialAnalyst.invoke({
+        company_configs: [
+            {
+                name: "Reliance Industries Limited"
+            }
+        ],
+        financial_data: {},
+        news_data: {},
+        final_output: null,
+    });
+    
+    console.log("Final Output:", result.final_output);
 }
+main()
